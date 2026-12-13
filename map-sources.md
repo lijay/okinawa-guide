@@ -10,7 +10,7 @@
 - 東南植物樂園：https://touring.2strokegoat.com/p/okinawa-tonan-botanical/
 - Gangala：https://www.wikipedia-is-dead.com/wiki/ガンガラーの谷 （第三方資料，非入口核實）
 
-萬座毛、備瀨、古宇利島、邊戶岬、大石林山、瀨長島、海中道路、齋場御嶽、知念岬：暫用區域概略代表點，精確位置待確認，不應複製為車輛目的地。舊塩屋小學校與農園沒有圖釘，避免未核實落點。
+萬座毛、備瀨、古宇利島、邊戶岬、大石林山、瀨長島、海中道路、齋場御嶽、知念岬：暫用區域概略代表點，精確位置待確認，不應複製為車輛目的地。舊塩屋小學校尚無圖釘，避免未核實落點。農園改採下方 Google Maps 地點標記。
 
 底圖：OpenStreetMap，保留圖上署名；互動地圖：Leaflet 1.9.4。需要網路載入 CDN 與圖磚，失敗時保留原有景點列表及 Apple 地圖連結。不追蹤手機即時位置。
 
@@ -24,3 +24,9 @@
 - Mikado：https://www.okinawastory.jp/gourmet/600011715
 
 候選依天數出現；Day 3 優先牛排，Day 7 海景慢遊版保留 Mikado 安排、完整版保留飯店晚餐，餐廳只作替換。Day 5、6 暫無已核實順路餐廳，不為牛排往返南部。
+
+## Bunagaya Farm 定位更正（2026/12/13）
+
+Google Maps 已有 Bunagaya Farm 地點，地址為沖縄県名護市我部祖河，地點座標為 26.6260121, 127.9993158，Plus Code 為 JXGX+CP。網頁 Day 6 已補上此地點標記、Apple 地圖連結及 Google Maps 原地點連結。這是地點定位，不代表當日接待、停車與實際訪客入口已確認。
+
+[Google Maps 地點](https://www.google.com/maps/place/Bunagaya+Farm/data=!4m2!3m1!1s0x34e457001a0a1b1f:0xcad94bc86e7f0732)

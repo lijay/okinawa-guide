@@ -7,7 +7,7 @@ const places = {
  cape:['萬座毛','万座毛 沖縄県恩納村','主要景點','換宿途中短程看海。停車至觀景點的動線與階梯待確認，不合適即跳過。'],
  aquarium:['美麗海水族館','沖縄美ら海水族館 沖縄県本部町','主要景點','分段看展、中途休息，午餐後返回住宿；不安排走完整個海洋博公園。'],
  bise:['備瀨福木林道','備瀬のフクギ並木 沖縄県本部町','短程選配','仍有體力才短走約 15～20 分鐘，累了折返。'],
- farm:['Bunagaya Farm 香蕉農園','','接待待確認','訪客入口與預約管道未確認，暫不提供定位。接待確認後才安排；否則改用古宇利島備案。'],
+ farm:['Bunagaya Farm 香蕉農園','Bunagaya Farm 沖縄県名護市我部祖河','主要景點','已有 Google Maps 地點標記（名護市我部祖河）。當日接待、停車與實際訪客入口仍待確認；未接待就改用古宇利島備案。'],
  island:['古宇利島','古宇利島 沖縄県今帰仁村','農園備案','農園未接待時替換，以看海與午餐為主，分段乘車並保留返程休息。'],
  school:['舊塩屋小學校','大宜味ユーティリティーセンター 沖縄県大宜味村','替換選項','參觀範圍與接待待確認，不能擅入。以短程參觀為主，海邊階梯不列必走；拍攝地關係待確認。'],
  hedo:['邊戶岬','辺戸岬 沖縄県国頭村','北部遠行替換','只選一套北部方案。逐段車程、安全停靠與返程餘裕確認後再出發。'],
@@ -47,7 +47,7 @@ const days = [
 ];
 const extra = {1:['gangala','sefa','chinen'],2:['lights'],5:['hedo','rocks'],6:['road']};
 // 概略方位用代表點，非已核實的車輛入口；查閱紀錄見 map-sources.md。
-const coordinates={airport:[26.2065,127.6522],shuri:[26.2170,127.7193],village:[26.4296,127.7746],cape:[26.5048,127.8501],aquarium:[26.6945,127.8781],bise:[26.704,127.881],island:[26.704,128.018],hedo:[26.872,128.264],rocks:[26.854,128.258],senaga:[26.176,127.643],road:[26.333,127.899],lights:[26.3757,127.8066],gangala:[26.1408,127.7467],sefa:[26.173,127.828],chinen:[26.168,127.83]};
+const coordinates={farm:[26.6260121,127.9993158],airport:[26.2065,127.6522],shuri:[26.2170,127.7193],village:[26.4296,127.7746],cape:[26.5048,127.8501],aquarium:[26.6945,127.8781],bise:[26.704,127.881],island:[26.704,128.018],hedo:[26.872,128.264],rocks:[26.854,128.258],senaga:[26.176,127.643],road:[26.333,127.899],lights:[26.3757,127.8066],gangala:[26.1408,127.7467],sefa:[26.173,127.828],chinen:[26.168,127.83]};
 Object.assign(coordinates,{steak88:[26.448,127.805],jacks:[26.212,127.671],taira:[26.212,127.689],mikado:[26.218,127.679]});
 let map,markerLayer;
 let mapFailed=false;
@@ -68,7 +68,7 @@ function renderMap(ids){
   const optional=p[2]!=='主要景點'&&p[2]!=='交通';
   const marker=L.marker(point,{icon:L.divIcon({className:'number-pin '+(food?'food':optional?'optional':''),html:'<span>'+(i+1)+'</span>',iconSize:[32,40],iconAnchor:[16,40],popupAnchor:[0,-36]}),title:p[0],alt:p[0]});
   const popup=document.createElement('div');const title=document.createElement('strong');title.textContent=p[0];popup.append(title);
-  const note=document.createElement('p');note.textContent=p[2]+' · 概略位置，入口待確認';popup.append(note);
+  const note=document.createElement('p');note.textContent=p[2]+(id==='farm'?' · Google Maps 地點標記，訪客入口待確認':' · 概略位置，入口待確認');popup.append(note);
   const link=document.createElement('a');link.href=mapURL(p);link.textContent='在 Apple 地圖確認地點';popup.append(link);marker.bindPopup(popup).addTo(markerLayer);points.push(point);
   const button=document.createElement('button');button.type='button';button.textContent=(i+1)+' · '+p[0];button.onclick=()=>{map.setView(point,13);marker.openPopup();};$('map-legend').append(button);
  });
@@ -78,7 +78,7 @@ function renderMap(ids){
 let selected=0;
 const $=id=>document.getElementById(id);
 function notify(message){$('status').textContent=message;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('status').textContent='',6500);}
-function mapURL(p){return 'https://maps.apple.com/?q='+encodeURIComponent(p[1]);}
+function mapURL(p){return 'https://maps.apple.com/?q='+encodeURIComponent(p[1])+(p===places.farm?'&ll=26.6260121,127.9993158':'');}
 async function share(p){
  try {
   if(navigator.share){await navigator.share({title:p[0],text:p[0]+'\n'+p[1],url:mapURL(p)});}
@@ -101,6 +101,7 @@ function render(){
   for(const [tag,cls,text] of [['div','tag',p[2]],['h3','',(visible.indexOf(id)+1)+' · '+p[0]],['p','',(mealNotes[selected]?.[id]?mealNotes[selected][id]+'\n':'')+p[3]],['p','address',p[1]||'入口待確認 · 暫不導航']]){const el=document.createElement(tag);el.className=cls;el.textContent=text;card.append(el);}
   if(p[1]){const actions=document.createElement('div');actions.className='actions';const link=document.createElement('a');link.href=mapURL(p);link.textContent='Apple 地圖';actions.append(link);
    for(const [label,fn] of [['分享地點',share],['複製地址／連結',copy]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>fn(p);actions.append(b);}card.append(actions);}
+  if(id==='farm'){const source=document.createElement('a');source.href='https://www.google.com/maps/place/Bunagaya+Farm/data=!4m2!3m1!1s0x34e457001a0a1b1f:0xcad94bc86e7f0732';source.textContent='Google Maps 農園地點 ↗';source.className='food-source';card.append(source);}
   if(foodSources[id]){const source=document.createElement('a');source.href=foodSources[id];source.textContent='店家／官方觀光資訊 ↗';source.className='food-source';card.classList.add('food-card');card.append(source);}
   $('cards').append(card);
  }
