@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-Hant">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#174f50">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="description" content="沖繩景點口袋指南：每日景點、Apple 地圖導航與分享。">
+<title>沖繩・口袋行程</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
+<body>
+<header><span class="eyebrow">OKINAWA · POCKET GUIDE</span><h1>海風裡，慢慢走。</h1><p>每天挑一個重點，留一點時間休息。</p></header>
+<main>
+<section class="toolbar" aria-label="行程篩選"><label>行程版本<select id="version"><option value="slow">海景慢遊版</option><option value="full">完整路線與特色選項版</option></select></label><label>找個想去的地方<input id="search" type="search" placeholder="搜尋景點或日文地址"></label></section>
+<nav id="days" aria-label="選擇天數"></nav>
+<section class="intro"><span id="dayLabel" class="eyebrow"></span><h2 id="title"></h2><p id="summary"></p></section>
+<div id="cards"></div>
+<section class="map-section" aria-labelledby="map-title"><div class="map-heading"><h2 id="map-title">看看景點在哪裡</h2><button type="button" id="overview">看全島位置</button></div><p>綠色為當天景點，沙色為選配／替換，橘色為用餐候選；數字對應上方景點卡。圖釘是概略位置，不代表停車場或入口。</p><div id="map" aria-label="沖繩景點互動地圖"></div><p id="map-note" role="status"></p><div id="map-legend"></div></section>
+<aside><h2>出門前看一下</h2><p>分段乘車與步行，途中保留休息；北上與南下日安排安全停靠，午餐後保留回房休息。替換方案擇一，不全部累加。</p><p>景點座標、停車入口與當日營業均待確認。地圖以名稱／地址搜尋，請核對結果再導航。</p><p>分享至車輛：先點「分享地點」，選單有 Tesla 時可嘗試傳送；若無法辨識，請在 Apple 地圖開啟正確地點，再從地圖分享至 Tesla。需手機已登入並有車輛存取權限；傳送結果須在車上確認。</p></aside>
+<footer>可分享的景點摘要 · 資料整理 2026/12/13<br>Safari → 分享 → 加入主畫面，即可像 App 開啟。<br>用餐候選擇一安排，並非每家都要吃；尚未訂位。餐廳資訊查閱 2026/12/13，出發前再確認。</footer>
+</main><p id="status" role="status" aria-live="polite"></p>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body></html>
