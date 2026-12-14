@@ -49,6 +49,8 @@ const days = [
  ['分段南下','先入住卸行李、休息再還車。沿途觀光需保留還車緩衝。',['senaga']],
  ['從容返程','附近用餐後前往機場，不再安排郊區景點。',['airport']]
 ];
+places.ys=['那霸小祿站前 Y’s 旅館','ワイズイン那覇小禄駅前 沖縄県那覇市金城5丁目9番1','住宿','12/15入住一晚，訂房受理16:00～24:00。抵達後先放行李、休息；地址導航與實際入口請核對。'];
+days[0][2].push('ys');
 const extra = {1:['gangala','sefa','chinen'],2:['lights'],5:['hedo','rocks'],6:['road']};
 // 概略方位用代表點，非已核實的車輛入口；查閱紀錄見 map-sources.md。
 const coordinates={farm:[26.6260121,127.9993158],airport:[26.2065,127.6522],shuri:[26.2170,127.7193],village:[26.4296,127.7746],cape:[26.5048,127.8501],aquarium:[26.6945,127.8781],bise:[26.704,127.881],island:[26.704,128.018],hedo:[26.872,128.264],rocks:[26.854,128.258],senaga:[26.176,127.643],road:[26.333,127.899],lights:[26.3757,127.8066],gangala:[26.1408,127.7467],sefa:[26.173,127.828],chinen:[26.168,127.83]};
@@ -93,14 +95,24 @@ async function share(p){
  } catch(e){if(e.name!=='AbortError')notify('分享未完成，請開啟 Apple 地圖後分享，或複製地點。');}
 }
 async function copy(p){const text=translate(p[0])+'\n'+p[1]+'\n'+mapURL(p);try{await navigator.clipboard.writeText(text);notify('已複製景點名稱、地址及 Apple 地圖連結。');}catch{window.prompt(translate('請長按複製地點資訊'),text);}}
+function renderDayOne(){
+ const root=$('day-plan');root.replaceChildren();root.hidden=selected!==0;
+ if(selected!==0)return;
+ const h=document.createElement('h2');h.textContent='12/15（二）完整行動本';root.append(h);
+ const intro=document.createElement('p');intro.textContent='台灣時間 UTC+8；抵達後改看日本時間 UTC+9。表定／截止時間與建議時段分開標示；抵達後不硬排分鐘表。';root.append(intro);
+ for(const [time,kind,title,body] of dayOnePlan){const row=document.createElement('article');row.className='timeline-row';const clock=document.createElement('strong');clock.className='timeline-time';clock.textContent=time;row.append(clock);const tag=document.createElement('small');tag.textContent=kind;row.append(tag);const h=document.createElement('h3');h.textContent=title;row.append(h);const p=document.createElement('p');p.textContent=body;row.append(p);root.append(row);}
+ for(const [label,url] of [['住宿地圖',mapURL(places.ys)],['櫃檯與登機規定（樂桃官方）','https://www.flypeach.com/tw/lm/ai/airports/airportguide_international/tpe'],['小祿站交通（官方）','https://www.yui-rail.co.jp/routemap/oroku/']]){const a=document.createElement('a');a.href=url;a.textContent=label;a.className='plan-link';root.append(a);}
+ const note=document.createElement('small');note.textContent='時間依原訂單及既有規劃整理，公共交通與機場規定查閱2026/12/14；非即時航班資訊。';root.append(note);
+}
 function render(){
  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
  const book=selected===-1;
+ renderDayOne();
  $('notebook-mode').setAttribute('aria-pressed',String(book));
  const [title,summary,ids]=book?['想去哪一站？先翻翻導遊本','一次查閱所有景點與美食。每站先看重點，再選適合自己的體驗；要看當天安排，點上方 Day 1～8。',[]]:days[selected];
  $('dayLabel').textContent=book?'POCKET NOTEBOOK':'DAY '+(selected+1);$('title').textContent=title;$('summary').textContent=summary;
  const query=$('search').value.trim().toLowerCase();
- const list=book?Object.keys(places).filter(id=>id!=='airport'):[...ids,...($('version').value==='full'?(extra[selected]||[]):[]),...(mealDays[selected]||[])];
+ const list=book?Object.keys(places).filter(id=>id!=='airport'&&id!=='ys'):[...ids,...($('version').value==='full'?(extra[selected]||[]):[]),...(mealDays[selected]||[])];
  const visible=list.filter(id=>!query||[...places[id],...(typeof guide!=='undefined'?(guide[id]||[]):[]),...(typeof notebook!=='undefined'?(notebook[id]||[]).flat():[]),...(typeof dining!=='undefined'&&dining[id]?Object.values(dining[id]):[])].some(text=>String(text).toLowerCase().includes(query)||translate(String(text)).toLowerCase().includes(query)));
  renderMap(visible);
  $('cards').replaceChildren();

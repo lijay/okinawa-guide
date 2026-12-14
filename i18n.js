@@ -299,11 +299,13 @@ const jaTranslations = {
 };
 
 let language='zh-Hant';
+let translationEntries=Object.entries(jaTranslations);
+function registerTranslations(pairs){Object.assign(jaTranslations,pairs);translationEntries=Object.entries(jaTranslations).sort((a,b)=>b[0].length-a[0].length);}
 const originalText=new WeakMap();
 const originalAttrs=new WeakMap();
 function translate(text){
  if(language!=='ja')return text;
- for(const [source,target] of Object.entries(jaTranslations))text=text.split(source).join(target);
+ for(const [source,target] of translationEntries)text=text.split(source).join(target);
  return text;
 }
 function translateElement(root){
