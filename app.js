@@ -58,7 +58,7 @@ let mapFailed=false;
 function initMap(){
  if(!window.L){$('map').textContent='地圖載入失敗，請確認網路後重新整理。上方 Apple 地圖連結仍可使用。';$('overview').disabled=true;return;}
  map=L.map('map',{scrollWheelZoom:false}).setView([26.5,127.95],9);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).on('tileerror',()=>{mapFailed=true;$('map-note').textContent='底圖載入失敗，請確認網路後重新整理；圖釘與上方地圖連結仍可使用。';}).addTo(map);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).on('tileerror',()=>{mapFailed=true;$('map-note').textContent=translate('底圖載入失敗，請確認網路後重新整理；圖釘與上方地圖連結仍可使用。');}).addTo(map);
  markerLayer=L.layerGroup().addTo(map);
  $('overview').onclick=()=>map.fitBounds([[26.10,127.60],[26.90,128.33]],{padding:[18,18]});
 }
@@ -70,10 +70,10 @@ function renderMap(ids){
   const p=places[id],point=coordinates[id];if(!point){missing.push(p[0]);return;}
   const food=Boolean(foodSources[id]);
   const optional=p[2]!=='主要景點'&&p[2]!=='交通';
-  const marker=L.marker(point,{icon:L.divIcon({className:'number-pin '+(food?'food':optional?'optional':''),html:'<span>'+(i+1)+'</span>',iconSize:[32,40],iconAnchor:[16,40],popupAnchor:[0,-36]}),title:p[0],alt:p[0]});
+  const marker=L.marker(point,{icon:L.divIcon({className:'number-pin '+(food?'food':optional?'optional':''),html:'<span>'+(i+1)+'</span>',iconSize:[32,40],iconAnchor:[16,40],popupAnchor:[0,-36]}),title:translate(p[0]),alt:translate(p[0])});
   const popup=document.createElement('div');const title=document.createElement('strong');title.textContent=p[0];popup.append(title);
   const note=document.createElement('p');note.textContent=p[2]+(id==='farm'?' · Google Maps 地點標記，訪客入口待確認':' · 概略位置，入口待確認');popup.append(note);
-  const link=document.createElement('a');link.href=mapURL(p);link.textContent='在 Apple 地圖確認地點';popup.append(link);marker.bindPopup(popup).addTo(markerLayer);points.push(point);
+  const link=document.createElement('a');link.href=mapURL(p);link.textContent='在 Apple 地圖確認地點';popup.append(link);translateElement(popup);marker.bindPopup(popup).addTo(markerLayer);points.push(point);
   const button=document.createElement('button');button.type='button';button.textContent=(i+1)+' · '+p[0];button.onclick=()=>{map.setView(point,13);marker.openPopup();};$('map-legend').append(button);
  });
  if(points.length)map.fitBounds(L.latLngBounds(points),{padding:[40,40],maxZoom:12});else map.fitBounds([[26.10,127.60],[26.90,128.33]]);
@@ -81,18 +81,18 @@ function renderMap(ids){
 }
 let selected=0;
 const $=id=>document.getElementById(id);
-function notify(message){$('status').textContent=message;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('status').textContent='',6500);}
+function notify(message){$('status').textContent=translate(message);clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('status').textContent='',6500);}
 function mapURL(p){
  if(p===places.island)return 'https://maps.apple.com/?ll=26.704,128.018&q='+encodeURIComponent('古宇利島');
  return 'https://maps.apple.com/?q='+encodeURIComponent(p[1])+(p===places.farm?'&ll=26.6260121,127.9993158':'');
 }
 async function share(p){
  try {
-  if(navigator.share){await navigator.share({title:p[0],text:p[0]+'\n'+p[1],url:mapURL(p)});}
+  if(navigator.share){await navigator.share({title:translate(p[0]),text:translate(p[0])+'\n'+p[1],url:mapURL(p)});}
   else {await copy(p);}
  } catch(e){if(e.name!=='AbortError')notify('分享未完成，請開啟 Apple 地圖後分享，或複製地點。');}
 }
-async function copy(p){const text=p[0]+'\n'+p[1]+'\n'+mapURL(p);try{await navigator.clipboard.writeText(text);notify('已複製景點名稱、地址及 Apple 地圖連結。');}catch{window.prompt('請長按複製地點資訊',text);}}
+async function copy(p){const text=translate(p[0])+'\n'+p[1]+'\n'+mapURL(p);try{await navigator.clipboard.writeText(text);notify('已複製景點名稱、地址及 Apple 地圖連結。');}catch{window.prompt(translate('請長按複製地點資訊'),text);}}
 function render(){
  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
  const book=selected===-1;
@@ -101,7 +101,7 @@ function render(){
  $('dayLabel').textContent=book?'POCKET NOTEBOOK':'DAY '+(selected+1);$('title').textContent=title;$('summary').textContent=summary;
  const query=$('search').value.trim().toLowerCase();
  const list=book?Object.keys(places).filter(id=>id!=='airport'):[...ids,...($('version').value==='full'?(extra[selected]||[]):[]),...(mealDays[selected]||[])];
- const visible=list.filter(id=>!query||[...places[id],...(typeof guide!=='undefined'?(guide[id]||[]):[]),...(typeof notebook!=='undefined'?(notebook[id]||[]).flat():[]),...(typeof dining!=='undefined'&&dining[id]?Object.values(dining[id]):[])].join(' ').toLowerCase().includes(query));
+ const visible=list.filter(id=>!query||[...places[id],...(typeof guide!=='undefined'?(guide[id]||[]):[]),...(typeof notebook!=='undefined'?(notebook[id]||[]).flat():[]),...(typeof dining!=='undefined'&&dining[id]?Object.values(dining[id]):[])].some(text=>String(text).toLowerCase().includes(query)||translate(String(text)).toLowerCase().includes(query)));
  renderMap(visible);
  $('cards').replaceChildren();
  for(const id of visible){
@@ -127,7 +127,8 @@ function render(){
  }
  if(!book&&!query&&!(mealDays[selected]||[]).length){const note=document.createElement('p');note.className='meal-empty';note.textContent='這一天的順路餐廳尚待補齊，保留午餐與休息時間，不為用餐往返恩納或那霸。';$('cards').append(note);}
  if(!$('cards').children.length){const p=document.createElement('p');p.textContent='這一天沒有符合的景點，請換一天或清除搜尋。';$('cards').append(p);}
+ updateLanguage();
 }
 days.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.textContent='Day '+(i+1);b.onclick=()=>{selected=i;render();};$('days').append(b);});
 $('notebook-mode').onclick=()=>{selected=-1;render();};
-$('search').oninput=render;$('version').onchange=render;initMap();render();
+$('search').oninput=render;$('version').onchange=render;setupLanguage();initMap();render();
