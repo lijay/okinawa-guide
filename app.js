@@ -91,15 +91,17 @@ async function share(p){
 async function copy(p){const text=p[0]+'\n'+p[1]+'\n'+mapURL(p);try{await navigator.clipboard.writeText(text);notify('已複製景點名稱、地址及 Apple 地圖連結。');}catch{window.prompt('請長按複製地點資訊',text);}}
 function render(){
  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
- const [title,summary,ids]=days[selected];
- $('dayLabel').textContent='DAY '+(selected+1);$('title').textContent=title;$('summary').textContent=summary;
+ const book=selected===-1;
+ $('notebook-mode').setAttribute('aria-pressed',String(book));
+ const [title,summary,ids]=book?['想去哪一站？先翻翻導遊本','一次查閱所有景點與美食。每站先看重點，再選適合自己的體驗；要看當天安排，點上方 Day 1～8。',[]]:days[selected];
+ $('dayLabel').textContent=book?'POCKET NOTEBOOK':'DAY '+(selected+1);$('title').textContent=title;$('summary').textContent=summary;
  const query=$('search').value.trim().toLowerCase();
- const list=[...ids,...($('version').value==='full'?(extra[selected]||[]):[]),...(mealDays[selected]||[])];
- const visible=list.filter(id=>!query||places[id].join(' ').toLowerCase().includes(query));
+ const list=book?Object.keys(places).filter(id=>id!=='airport'):[...ids,...($('version').value==='full'?(extra[selected]||[]):[]),...(mealDays[selected]||[])];
+ const visible=list.filter(id=>!query||[...places[id],...(typeof guide!=='undefined'?(guide[id]||[]):[]),...(typeof notebook!=='undefined'?(notebook[id]||[]).flat():[])].join(' ').toLowerCase().includes(query));
  renderMap(visible);
  $('cards').replaceChildren();
  for(const id of visible){
-  const p=places[id];if(query&&!p.join(' ').toLowerCase().includes(query))continue;
+  const p=places[id];
   const card=document.createElement('article');card.className='card';
   for(const [tag,cls,text] of [['div','tag',p[2]],['h3','',(visible.indexOf(id)+1)+' · '+p[0]],['p','',(mealNotes[selected]?.[id]?mealNotes[selected][id]+'\n':'')+p[3]],['p','address',p[1]||'入口待確認 · 暫不導航']]){const el=document.createElement(tag);el.className=cls;el.textContent=text;card.append(el);}
   if(p[1]){const actions=document.createElement('div');actions.className='actions';const link=document.createElement('a');link.href=mapURL(p);link.textContent='Apple 地圖';actions.append(link);
@@ -109,14 +111,17 @@ function render(){
   if(id==='island'){const google=document.createElement('a');google.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('古宇利島');google.textContent='Google Maps 古宇利島 ↗';google.className='food-source';card.append(google);}
   if(typeof guide!=='undefined'&&guide[id]){
    const g=guide[id],box=document.createElement('section');box.className='visit-guide';
-   ['到這裡做什麼','輕鬆逛法'].forEach((label,i)=>{const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.textContent=g[i];box.append(h);box.append(p);});
+   if(typeof notebook!=='undefined'&&notebook[id]){const n=notebook[id];const hook=document.createElement('p');hook.className='guide-hook';hook.textContent=n[0];box.append(hook);const h=document.createElement('h4');h.textContent='來這站，可以這樣玩';box.append(h);const ul=document.createElement('ul');n[1].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.append(li);});box.append(ul);const route=document.createElement('p');route.className='guide-route';route.textContent='建議順序｜'+n[2];box.append(route);}
+
+   ['到這裡做什麼','輕鬆逛法'].forEach((label,i)=>{if(i===0&&typeof notebook!=='undefined'&&notebook[id])return;const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.textContent=g[i];box.append(h);box.append(p);});
    const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='背景小知識';details.append(summary);const text=document.createElement('p');text.textContent=g[2];details.append(text);
    if(g[3]){const a=document.createElement('a');a.href=g[3];a.textContent='查閱來源 ↗';details.append(a);}const date=document.createElement('small');date.textContent='整理／查閱：2026/12/14。逛法為建議；當日開放與接待另確認。';details.append(date);box.append(details);card.append(box);
   }
   $('cards').append(card);
  }
- if(!query&&!(mealDays[selected]||[]).length){const note=document.createElement('p');note.className='meal-empty';note.textContent='這一天的順路餐廳尚待補齊，保留午餐與休息時間，不為用餐往返恩納或那霸。';$('cards').append(note);}
+ if(!book&&!query&&!(mealDays[selected]||[]).length){const note=document.createElement('p');note.className='meal-empty';note.textContent='這一天的順路餐廳尚待補齊，保留午餐與休息時間，不為用餐往返恩納或那霸。';$('cards').append(note);}
  if(!$('cards').children.length){const p=document.createElement('p');p.textContent='這一天沒有符合的景點，請換一天或清除搜尋。';$('cards').append(p);}
 }
 days.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.textContent='Day '+(i+1);b.onclick=()=>{selected=i;render();};$('days').append(b);});
+$('notebook-mode').onclick=()=>{selected=-1;render();};
 $('search').oninput=render;$('version').onchange=render;initMap();render();
