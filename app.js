@@ -35,6 +35,10 @@ const mealNotes={
  7:{taira:'午餐候選：和其他午餐擇一，保留前往機場的交通及報到緩衝。',jacks:'最後牛排備案：11:00 開門午餐，排隊過久就放棄，不把必吃完全押在這餐。',mikado:'午餐備案：若前一天沒吃，可取代其他午餐，不另外加餐。'}
 };
 const foodSources={steak88:'https://s88.co.jp/shop/steak88/onna/',jacks:'https://steak.co.jp/',taira:'https://tairaseimen.com/restaurant/',mikado:'https://www.okinawastory.jp/gourmet/600011715'};
+if(typeof dining!=='undefined'){
+ for(const [id,d] of Object.entries(dining)){places[id]=[d.name,d.address,'用餐候選',d.reason];foodSources[id]=d.source;}
+ for(const [day,ids] of Object.entries({1:['onnaMarket','kyodaFood'],2:['onnaMarket'],4:['nakijinSoba','kishimoto'],5:['oceanBlue','nakijinSoba','ogimiFood'],6:['kyodaFood']})){mealDays[day]=[...(mealDays[day]||[]),...ids];}
+}
 const days = [
  ['抵達那霸','入住、附近用餐，保留休息，不安排長距離逛街。',['airport']],
  ['分段北上','取車後熟悉操作，途中午餐與安全停靠，入住後休息。',['shuri']],
@@ -73,7 +77,7 @@ function renderMap(ids){
   const button=document.createElement('button');button.type='button';button.textContent=(i+1)+' · '+p[0];button.onclick=()=>{map.setView(point,13);marker.openPopup();};$('map-legend').append(button);
  });
  if(points.length)map.fitBounds(L.latLngBounds(points),{padding:[40,40],maxZoom:12});else map.fitBounds([[26.10,127.60],[26.90,128.33]]);
- if(!mapFailed)$('map-note').textContent=missing.length?'未放圖釘：'+missing.join('、')+'（位置待確認）。':points.length?'點選圖釘或下方名稱查看景點。':'目前沒有符合的圖釘。';
+ if(!mapFailed)$('map-note').textContent=missing.length?'未放圖釘：'+missing.join('、')+'（圖釘座標待確認，可使用卡片的地址地圖連結）。':points.length?'點選圖釘或下方名稱查看景點。':'目前沒有符合的圖釘。';
 }
 let selected=0;
 const $=id=>document.getElementById(id);
@@ -97,18 +101,20 @@ function render(){
  $('dayLabel').textContent=book?'POCKET NOTEBOOK':'DAY '+(selected+1);$('title').textContent=title;$('summary').textContent=summary;
  const query=$('search').value.trim().toLowerCase();
  const list=book?Object.keys(places).filter(id=>id!=='airport'):[...ids,...($('version').value==='full'?(extra[selected]||[]):[]),...(mealDays[selected]||[])];
- const visible=list.filter(id=>!query||[...places[id],...(typeof guide!=='undefined'?(guide[id]||[]):[]),...(typeof notebook!=='undefined'?(notebook[id]||[]).flat():[])].join(' ').toLowerCase().includes(query));
+ const visible=list.filter(id=>!query||[...places[id],...(typeof guide!=='undefined'?(guide[id]||[]):[]),...(typeof notebook!=='undefined'?(notebook[id]||[]).flat():[]),...(typeof dining!=='undefined'&&dining[id]?Object.values(dining[id]):[])].join(' ').toLowerCase().includes(query));
  renderMap(visible);
  $('cards').replaceChildren();
  for(const id of visible){
   const p=places[id];
-  const card=document.createElement('article');card.className='card';
+  const card=document.createElement('article');card.className='card';card.id='place-'+id;
   for(const [tag,cls,text] of [['div','tag',p[2]],['h3','',(visible.indexOf(id)+1)+' · '+p[0]],['p','',(mealNotes[selected]?.[id]?mealNotes[selected][id]+'\n':'')+p[3]],['p','address',p[1]||'入口待確認 · 暫不導航']]){const el=document.createElement(tag);el.className=cls;el.textContent=text;card.append(el);}
   if(p[1]){const actions=document.createElement('div');actions.className='actions';const link=document.createElement('a');link.href=mapURL(p);link.textContent='Apple 地圖';actions.append(link);
    for(const [label,fn] of [['分享地點',share],['複製地址／連結',copy]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>fn(p);actions.append(b);}card.append(actions);}
   if(id==='farm'){const source=document.createElement('a');source.href='https://www.google.com/maps/place/Bunagaya+Farm/data=!4m2!3m1!1s0x34e457001a0a1b1f:0xcad94bc86e7f0732';source.textContent='Google Maps 農園地點 ↗';source.className='food-source';card.append(source);}
   if(foodSources[id]){const source=document.createElement('a');source.href=foodSources[id];source.textContent='店家／官方觀光資訊 ↗';source.className='food-source';card.classList.add('food-card');card.append(source);}
   if(id==='island'){const google=document.createElement('a');google.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('古宇利島');google.textContent='Google Maps 古宇利島 ↗';google.className='food-source';card.append(google);}
+  if(typeof dining!=='undefined'&&dining[id]){const d=dining[id],box=document.createElement('section');box.className='visit-guide';for(const [label,text] of [['推薦吃什麼',d.dish],['怎麼排才順路',d.route],['營業與停車',d.hours]]){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.textContent=text;box.append(h);box.append(p);}if(d.extra){const a=document.createElement('a');a.href=d.extra;a.textContent='補充官方資訊 ↗';box.append(a);}const stamp=document.createElement('small');stamp.textContent='查核：2026/12/14 · 候選，尚未訂位。';box.append(stamp);card.append(box);}
+  if(typeof nearbyDining!=='undefined'&&nearbyDining[id]){const box=document.createElement('section');box.className='nearby-food';const h=document.createElement('h4');h.textContent='這一帶吃什麼';box.append(h);for(const foodId of nearbyDining[id]){const p=document.createElement('p'),a=document.createElement('a');a.href=mapURL(places[foodId]);a.textContent=places[foodId][0]+' ↗';p.append(a);const text=document.createElement('span');text.textContent=' — '+(typeof dining!=='undefined'&&dining[foodId]?dining[foodId].route:'原有牛排候選，依當日用餐安排擇一。');p.append(text);box.append(p);}card.append(box);}
   if(typeof guide!=='undefined'&&guide[id]){
    const g=guide[id],box=document.createElement('section');box.className='visit-guide';
    if(typeof notebook!=='undefined'&&notebook[id]){const n=notebook[id];const hook=document.createElement('p');hook.className='guide-hook';hook.textContent=n[0];box.append(hook);const h=document.createElement('h4');h.textContent='來這站，可以這樣玩';box.append(h);const ul=document.createElement('ul');n[1].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.append(li);});box.append(ul);const route=document.createElement('p');route.className='guide-route';route.textContent='建議順序｜'+n[2];box.append(route);}
