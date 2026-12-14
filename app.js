@@ -73,7 +73,7 @@ function renderMap(ids){
   const marker=L.marker(point,{icon:L.divIcon({className:'number-pin '+(food?'food':optional?'optional':''),html:'<span>'+(i+1)+'</span>',iconSize:[32,40],iconAnchor:[16,40],popupAnchor:[0,-36]}),title:translate(p[0]),alt:translate(p[0])});
   const popup=document.createElement('div');const title=document.createElement('strong');title.textContent=p[0];popup.append(title);
   const note=document.createElement('p');note.textContent=p[2]+(id==='farm'?' · Google Maps 地點標記，訪客入口待確認':' · 概略位置，入口待確認');popup.append(note);
-  const link=document.createElement('a');link.href=mapURL(p);link.textContent='在 Apple 地圖確認地點';popup.append(link);translateElement(popup);marker.bindPopup(popup).addTo(markerLayer);points.push(point);
+  const link=document.createElement('a');link.href=mapURL(p);link.textContent='在 Apple 地圖確認地點';popup.append(link);translateElement(popup);annotateFurigana(popup);marker.bindPopup(popup).addTo(markerLayer);points.push(point);
   const button=document.createElement('button');button.type='button';button.textContent=(i+1)+' · '+p[0];button.onclick=()=>{map.setView(point,13);marker.openPopup();};$('map-legend').append(button);
  });
  if(points.length)map.fitBounds(L.latLngBounds(points),{padding:[40,40],maxZoom:12});else map.fitBounds([[26.10,127.60],[26.90,128.33]]);
@@ -131,4 +131,4 @@ function render(){
 }
 days.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.textContent='Day '+(i+1);b.onclick=()=>{selected=i;render();};$('days').append(b);});
 $('notebook-mode').onclick=()=>{selected=-1;render();};
-$('search').oninput=render;$('version').onchange=render;setupLanguage();initMap();render();
+$('search').oninput=render;$('version').onchange=render;setupLanguage();setupFurigana();initMap();render();

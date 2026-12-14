@@ -320,9 +320,12 @@ function translateElement(root){
  }
 }
 function updateLanguage(){
+ clearFurigana(document.body);
  translateElement(document.head);translateElement(document.body);
  document.documentElement.lang=language;
  document.getElementById('language').value=language;
+ document.getElementById('furigana-control').hidden=language!=='ja';
+ annotateFurigana(document.body);
 }
 function setupLanguage(){
  const control=document.getElementById('language');
