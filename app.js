@@ -78,7 +78,10 @@ function renderMap(ids){
 let selected=0;
 const $=id=>document.getElementById(id);
 function notify(message){$('status').textContent=message;clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('status').textContent='',6500);}
-function mapURL(p){return 'https://maps.apple.com/?q='+encodeURIComponent(p[1])+(p===places.farm?'&ll=26.6260121,127.9993158':'');}
+function mapURL(p){
+ if(p===places.island)return 'https://maps.apple.com/?ll=26.704,128.018&q='+encodeURIComponent('古宇利島');
+ return 'https://maps.apple.com/?q='+encodeURIComponent(p[1])+(p===places.farm?'&ll=26.6260121,127.9993158':'');
+}
 async function share(p){
  try {
   if(navigator.share){await navigator.share({title:p[0],text:p[0]+'\n'+p[1],url:mapURL(p)});}
@@ -103,6 +106,13 @@ function render(){
    for(const [label,fn] of [['分享地點',share],['複製地址／連結',copy]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>fn(p);actions.append(b);}card.append(actions);}
   if(id==='farm'){const source=document.createElement('a');source.href='https://www.google.com/maps/place/Bunagaya+Farm/data=!4m2!3m1!1s0x34e457001a0a1b1f:0xcad94bc86e7f0732';source.textContent='Google Maps 農園地點 ↗';source.className='food-source';card.append(source);}
   if(foodSources[id]){const source=document.createElement('a');source.href=foodSources[id];source.textContent='店家／官方觀光資訊 ↗';source.className='food-source';card.classList.add('food-card');card.append(source);}
+  if(id==='island'){const google=document.createElement('a');google.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('古宇利島');google.textContent='Google Maps 古宇利島 ↗';google.className='food-source';card.append(google);}
+  if(typeof guide!=='undefined'&&guide[id]){
+   const g=guide[id],box=document.createElement('section');box.className='visit-guide';
+   ['到這裡做什麼','輕鬆逛法'].forEach((label,i)=>{const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.textContent=g[i];box.append(h);box.append(p);});
+   const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='背景小知識';details.append(summary);const text=document.createElement('p');text.textContent=g[2];details.append(text);
+   if(g[3]){const a=document.createElement('a');a.href=g[3];a.textContent='查閱來源 ↗';details.append(a);}const date=document.createElement('small');date.textContent='整理／查閱：2026/12/14。逛法為建議；當日開放與接待另確認。';details.append(date);box.append(details);card.append(box);
+  }
   $('cards').append(card);
  }
  if(!query&&!(mealDays[selected]||[]).length){const note=document.createElement('p');note.className='meal-empty';note.textContent='這一天的順路餐廳尚待補齊，保留午餐與休息時間，不為用餐往返恩納或那霸。';$('cards').append(note);}
