@@ -101,7 +101,7 @@ function renderDayOne(){
  const h=document.createElement('h2');h.textContent='12/15（二）完整行動本';root.append(h);
  const intro=document.createElement('p');intro.textContent='台灣時間 UTC+8；抵達後改看日本時間 UTC+9。表定／截止時間與建議時段分開標示；抵達後不硬排分鐘表。';root.append(intro);
  for(const [time,kind,title,body] of dayOnePlan){const row=document.createElement('article');row.className='timeline-row';const clock=document.createElement('strong');clock.className='timeline-time';clock.textContent=time;row.append(clock);const tag=document.createElement('small');tag.textContent=kind;row.append(tag);const h=document.createElement('h3');h.textContent=title;row.append(h);const p=document.createElement('p');p.textContent=body;row.append(p);root.append(row);}
- for(const [label,url] of [['住宿地圖',mapURL(places.ys)],['櫃檯與登機規定（樂桃官方）','https://www.flypeach.com/tw/lm/ai/airports/airportguide_international/tpe'],['小祿站交通（官方）','https://www.yui-rail.co.jp/routemap/oroku/']]){const a=document.createElement('a');a.href=url;a.textContent=label;a.className='plan-link';root.append(a);}
+ for(const [label,url] of [['星威停車場導航','https://maps.apple.com/?q='+encodeURIComponent('星威停車場 桃園市大園區平安路166號')],['致電星威停車場','tel:+88633866777'],['匯豐停車優惠（官方）','https://www.hsbc.com.tw/credit-cards/benefits/airport-parking/'],['住宿地圖',mapURL(places.ys)],['櫃檯與登機規定（樂桃官方）','https://www.flypeach.com/tw/lm/ai/airports/airportguide_international/tpe'],['小祿站交通（官方）','https://www.yui-rail.co.jp/routemap/oroku/']]){const a=document.createElement('a');a.href=url;a.textContent=label;a.className='plan-link';root.append(a);}
  const note=document.createElement('small');note.textContent='時間依原訂單及既有規劃整理，公共交通與機場規定查閱2026/12/14；非即時航班資訊。';root.append(note);
 }
 function render(){
