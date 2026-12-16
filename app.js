@@ -63,7 +63,7 @@ let mapFailed=false;
 function initMap(){
  if(!window.L){$('map').textContent='地圖載入失敗，請確認網路後重新整理。上方 Apple 地圖連結仍可使用。';$('overview').disabled=true;return;}
  map=L.map('map',{scrollWheelZoom:false}).setView([26.5,127.95],9);
- L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).on('tileerror',()=>{mapFailed=true;$('map-note').textContent=translate('底圖載入失敗，請確認網路後重新整理；圖釘與上方地圖連結仍可使用。');}).addTo(map);
+ L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:18,attribution:'&copy; <a target="_blank" rel="noopener noreferrer" href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'}).on('tileerror',()=>{mapFailed=true;$('map-note').textContent=translate('底圖載入失敗，請確認網路後重新整理；圖釘與上方地圖連結仍可使用。');}).addTo(map);
  markerLayer=L.layerGroup().addTo(map);
  $('overview').onclick=()=>map.fitBounds([[26.10,127.60],[26.90,128.33]],{padding:[18,18]});
 }
@@ -78,7 +78,7 @@ function renderMap(ids){
   const marker=L.marker(point,{icon:L.divIcon({className:'number-pin '+(food?'food':optional?'optional':''),html:'<span>'+(i+1)+'</span>',iconSize:[32,40],iconAnchor:[16,40],popupAnchor:[0,-36]}),title:translate(p[0]),alt:translate(p[0])});
   const popup=document.createElement('div');const title=document.createElement('strong');title.textContent=p[0];popup.append(title);
   const note=document.createElement('p');note.textContent=p[2]+(id==='farm'?' · Google Maps 地點標記，訪客入口待確認':' · 概略位置，入口待確認');popup.append(note);
-  const link=document.createElement('a');link.href=mapURL(p);link.textContent='在 Apple 地圖確認地點';popup.append(link);translateElement(popup);annotateFurigana(popup);marker.bindPopup(popup).addTo(markerLayer);points.push(point);
+  const link=newLink();link.href=mapURL(p);link.textContent='在 Apple 地圖確認地點';popup.append(link);popup.append(document.createTextNode(' · '));appendGoogleMap(popup,p);translateElement(popup);annotateFurigana(popup);marker.bindPopup(popup).addTo(markerLayer);points.push(point);
   const button=document.createElement('button');button.type='button';button.textContent=(i+1)+' · '+p[0];button.onclick=()=>{map.setView(point,13);marker.openPopup();};$('map-legend').append(button);
  });
  if(points.length)map.fitBounds(L.latLngBounds(points),{padding:[40,40],maxZoom:12});else map.fitBounds([[26.10,127.60],[26.90,128.33]]);
@@ -87,6 +87,15 @@ function renderMap(ids){
 let selected=0;
 const $=id=>document.getElementById(id);
 function notify(message){$('status').textContent=translate(message);clearTimeout(notify.timer);notify.timer=setTimeout(()=>$('status').textContent='',6500);}
+// 所有導覽連結（包含稍後建立的地圖彈窗）均以新分頁開啟。
+function newLink(){const a=document.createElement('a');a.target='_blank';a.rel='noopener noreferrer';return a;}
+function googleMapURL(p){
+ if(p===places.farm)return guide.farm[3];
+ return 'https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(p===places.island?'古宇利島 沖縄県今帰仁村':p[1]);
+}
+function appendGoogleMap(root,p,label='Google 地圖',className=''){
+ const a=newLink();a.href=googleMapURL(p);a.textContent=label;a.className=className;root.append(a);
+}
 function mapURL(p){
  if(p===places.island)return 'https://maps.apple.com/?ll=26.704,128.018&q='+encodeURIComponent('古宇利島');
  return 'https://maps.apple.com/?q='+encodeURIComponent(p[1])+(p===places.farm?'&ll=26.6260121,127.9993158':'');
@@ -104,8 +113,10 @@ function renderDayOne(){
  const h=document.createElement('h2');h.textContent=selected===0?'12/15（二）完整行動本':`12/${15+selected} · 每日行動本`;root.append(h);
  const intro=document.createElement('p');intro.textContent=selected!==0?'日本時間；時段為既有規劃的建議安排，接待、交通與營業待當日確認。連續乘車約1小時內，步行20～40分鐘拆段，保留回房休息。':'台灣時間 UTC+8；抵達後改看日本時間 UTC+9。表定／截止時間與建議時段分開標示；抵達後不硬排分鐘表。';root.append(intro);
  for(const [time,kind,title,body] of (selected===0?dayOnePlan:dailyPlans[selected])){const row=document.createElement('article');row.className='timeline-row';const clock=document.createElement('strong');clock.className='timeline-time';clock.textContent=time;row.append(clock);const tag=document.createElement('small');tag.textContent=kind;row.append(tag);const h=document.createElement('h3');h.textContent=title;row.append(h);const p=document.createElement('p');p.textContent=body;row.append(p);root.append(row);}
- if(selected!==0){const stay=dailyStayIds[selected];const p=document.createElement('p');p.textContent=stay?translate(places[stay][0])+' · '+places[stay][1]+'。'+translate(places[stay][3]):selected===6?'住宿：那霸最後一晚待確認；地址與導航待補。':'今晚不住宿沖繩；16:50日本時間返程。';root.append(p);if(stay){const a=document.createElement('a');a.href=mapURL(places[stay]);a.textContent='住宿地圖';a.className='plan-link';root.append(a);}return;}
- for(const [label,url] of [['星威停車場導航','https://maps.apple.com/?q='+encodeURIComponent('星威停車場 桃園市大園區平安路166號')],['致電星威停車場','tel:+88633866777'],['匯豐停車優惠（官方）','https://www.hsbc.com.tw/credit-cards/benefits/airport-parking/'],['住宿地圖',mapURL(places.ys)],['櫃檯與登機規定（樂桃官方）','https://www.flypeach.com/tw/lm/ai/airports/airportguide_international/tpe'],['小祿站交通（官方）','https://www.yui-rail.co.jp/routemap/oroku/']]){const a=document.createElement('a');a.href=url;a.textContent=label;a.className='plan-link';root.append(a);}
+ if(selected!==0){const stay=dailyStayIds[selected];const p=document.createElement('p');p.textContent=stay?translate(places[stay][0])+' · '+places[stay][1]+'。'+translate(places[stay][3]):selected===6?'住宿：那霸最後一晚待確認；地址與導航待補。':'今晚不住宿沖繩；16:50日本時間返程。';root.append(p);if(stay){const a=newLink();a.href=mapURL(places[stay]);a.textContent='住宿地圖';a.className='plan-link';root.append(a);appendGoogleMap(root,places[stay],'Google 地圖','plan-link');}return;}
+ for(const [label,url] of [['星威停車場導航','https://maps.apple.com/?q='+encodeURIComponent('星威停車場 桃園市大園區平安路166號')],['致電星威停車場','tel:+88633866777'],['匯豐停車優惠（官方）','https://www.hsbc.com.tw/credit-cards/benefits/airport-parking/'],['住宿地圖',mapURL(places.ys)],['櫃檯與登機規定（樂桃官方）','https://www.flypeach.com/tw/lm/ai/airports/airportguide_international/tpe'],['小祿站交通（官方）','https://www.yui-rail.co.jp/routemap/oroku/']]){const a=newLink();a.href=url;a.textContent=label;a.className='plan-link';root.append(a);}
+ appendGoogleMap(root,places.ys,'住宿 Google 地圖','plan-link');
+ const parking=newLink();parking.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('星威停車場 桃園市大園區平安路166號');parking.textContent='星威停車場 Google 地圖';parking.className='plan-link';root.append(parking);
  const note=document.createElement('small');note.textContent='時間依原訂單及既有規劃整理，公共交通與機場規定查閱2026/12/14；非即時航班資訊。';root.append(note);
 }
 function render(){
@@ -124,20 +135,19 @@ function render(){
   const p=places[id];
   const card=document.createElement('article');card.className='card';card.id='place-'+id;
   for(const [tag,cls,text] of [['div','tag',p[2]],['h3','',(visible.indexOf(id)+1)+' · '+p[0]],['p','',(mealNotes[selected]?.[id]?mealNotes[selected][id]+'\n':'')+p[3]],['p','address',p[1]||'入口待確認 · 暫不導航']]){const el=document.createElement(tag);el.className=cls;el.textContent=text;card.append(el);}
-  if(p[1]){const actions=document.createElement('div');actions.className='actions';const link=document.createElement('a');link.href=mapURL(p);link.textContent='Apple 地圖';actions.append(link);
+  if(p[1]){const actions=document.createElement('div');actions.className='actions';const link=newLink();link.href=mapURL(p);link.textContent='Apple 地圖';actions.append(link);appendGoogleMap(actions,p);
    for(const [label,fn] of [['分享地點',share],['複製地址／連結',copy]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>fn(p);actions.append(b);}card.append(actions);}
-  if(id==='farm'){const source=document.createElement('a');source.href='https://www.google.com/maps/place/Bunagaya+Farm/data=!4m2!3m1!1s0x34e457001a0a1b1f:0xcad94bc86e7f0732';source.textContent='Google Maps 農園地點 ↗';source.className='food-source';card.append(source);}
-  if(foodSources[id]){const source=document.createElement('a');source.href=foodSources[id];source.textContent='店家／官方觀光資訊 ↗';source.className='food-source';card.classList.add('food-card');card.append(source);}
-  if(id==='island'){const google=document.createElement('a');google.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('古宇利島');google.textContent='Google Maps 古宇利島 ↗';google.className='food-source';card.append(google);}
-  if(typeof dining!=='undefined'&&dining[id]){const d=dining[id],box=document.createElement('section');box.className='visit-guide';for(const [label,text] of [['推薦吃什麼',d.dish],['怎麼排才順路',d.route],['營業與停車',d.hours]]){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.textContent=text;box.append(h);box.append(p);}if(d.extra){const a=document.createElement('a');a.href=d.extra;a.textContent='補充官方資訊 ↗';box.append(a);}const stamp=document.createElement('small');stamp.textContent='查核：2026/12/14 · 候選，尚未訂位。';box.append(stamp);card.append(box);}
-  if(typeof nearbyDining!=='undefined'&&nearbyDining[id]){const box=document.createElement('section');box.className='nearby-food';const h=document.createElement('h4');h.textContent='這一帶吃什麼';box.append(h);for(const foodId of nearbyDining[id]){const p=document.createElement('p'),a=document.createElement('a');a.href=mapURL(places[foodId]);a.textContent=places[foodId][0]+' ↗';p.append(a);const text=document.createElement('span');text.textContent=' — '+(typeof dining!=='undefined'&&dining[foodId]?dining[foodId].route:'原有牛排候選，依當日用餐安排擇一。');p.append(text);box.append(p);}card.append(box);}
+  if(foodSources[id]){const source=newLink();source.href=foodSources[id];source.textContent='店家／官方觀光資訊 ↗';source.className='food-source';card.classList.add('food-card');card.append(source);}
+  if(typeof dining!=='undefined'&&dining[id]){const d=dining[id],box=document.createElement('section');box.className='visit-guide';for(const [label,text] of [['推薦吃什麼',d.dish],['怎麼排才順路',d.route],['營業與停車',d.hours]]){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.textContent=text;box.append(h);box.append(p);}if(d.extra){const a=newLink();a.href=d.extra;a.textContent='補充官方資訊 ↗';box.append(a);}const stamp=document.createElement('small');stamp.textContent='查核：2026/12/14 · 候選，尚未訂位。';box.append(stamp);card.append(box);}
+  if(typeof nearbyDining!=='undefined'&&nearbyDining[id]){const box=document.createElement('section');box.className='nearby-food';const h=document.createElement('h4');h.textContent='這一帶吃什麼';box.append(h);for(const foodId of nearbyDining[id]){const p=document.createElement('p'),a=newLink();a.href=mapURL(places[foodId]);a.textContent=places[foodId][0]+' ↗';p.append(a);const text=document.createElement('span');text.textContent=' — '+(typeof dining!=='undefined'&&dining[foodId]?dining[foodId].route:'原有牛排候選，依當日用餐安排擇一。');p.append(text);box.append(p);}card.append(box);}
   if(typeof guide!=='undefined'&&guide[id]){
    const g=guide[id],box=document.createElement('section');box.className='visit-guide';
+   if(typeof placeFeatures!=='undefined'&&placeFeatures[id]){const h=document.createElement('h4');h.textContent='這裡的特色';const p=document.createElement('p');p.textContent=placeFeatures[id];box.append(h,p);}
    if(typeof notebook!=='undefined'&&notebook[id]){const n=notebook[id];const hook=document.createElement('p');hook.className='guide-hook';hook.textContent=n[0];box.append(hook);const h=document.createElement('h4');h.textContent='來這站，可以這樣玩';box.append(h);const ul=document.createElement('ul');n[1].forEach(t=>{const li=document.createElement('li');li.textContent=t;ul.append(li);});box.append(ul);const route=document.createElement('p');route.className='guide-route';route.textContent='建議順序｜'+n[2];box.append(route);}
 
    ['到這裡做什麼','輕鬆逛法'].forEach((label,i)=>{if(i===0&&typeof notebook!=='undefined'&&notebook[id])return;const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.textContent=g[i];box.append(h);box.append(p);});
    const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='背景小知識';details.append(summary);const text=document.createElement('p');text.textContent=g[2];details.append(text);
-   if(g[3]){const a=document.createElement('a');a.href=g[3];a.textContent='查閱來源 ↗';details.append(a);}const date=document.createElement('small');date.textContent='整理／查閱：2026/12/14。逛法為建議；當日開放與接待另確認。';details.append(date);box.append(details);card.append(box);
+   if(g[3]){const a=newLink();a.href=g[3];a.textContent='查閱來源 ↗';details.append(a);}const date=document.createElement('small');date.textContent='整理／查閱：2026/12/14。逛法為建議；當日開放與接待另確認。';details.append(date);box.append(details);card.append(box);
   }
   $('cards').append(card);
  }
