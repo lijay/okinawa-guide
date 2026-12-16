@@ -119,7 +119,38 @@ function renderDayOne(){
  const parking=newLink();parking.href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent('星威停車場 桃園市大園區平安路166號');parking.textContent='星威停車場 Google 地圖';parking.className='plan-link';root.append(parking);
  const note=document.createElement('small');note.textContent='時間依原訂單及既有規劃整理，公共交通與機場規定查閱2026/12/14；非即時航班資訊。';root.append(note);
 }
+// 日期與景點書籤保存在網址，可分享、重新整理與使用上一頁。
+function pageURL(placeId=''){
+ const url=new URL(window.location.href);url.search='';
+ url.searchParams.set('version',$('version').value==='full'?'full':'slow');
+ url.searchParams.set('lang',$('language').value==='ja'?'ja':'zh-Hant');
+ url.hash=(selected===-1?'notebook':'day'+(selected+1))+(placeId?'/place-'+placeId:'');
+ return url.href;
+}
+function savePageURL(push=false,placeId=''){
+ const url=pageURL(placeId);
+ if(url!==window.location.href)window.history[push?'pushState':'replaceState'](null,'',url);
+}
+function readPageURL(){
+ const url=new URL(window.location.href),match=url.hash.match(/^#(day([1-8])|notebook)(?:\/place-([a-zA-Z0-9]+))?$/);
+ selected=match?(match[1]==='notebook'?-1:Number(match[2])-1):0;
+ $('version').value=url.searchParams.get('version')==='full'?'full':'slow';
+ const lang=url.searchParams.get('lang');if(lang==='ja'||lang==='zh-Hant'){language=lang;$('language').value=lang;}
+ $('search').value='';
+ return match?.[3]||'';
+}
+function scrollToBookmark(id){if(id)document.getElementById('place-'+id)?.scrollIntoView({block:'start'});}
+function selectDay(day){selected=day;$('search').value='';savePageURL(true);render();}
+async function copyPageLink(placeId=''){
+ const url=pageURL(placeId);
+ try{await navigator.clipboard.writeText(url);notify('已複製書籤連結，可傳給同行旅伴。');}
+ catch{window.prompt(translate('請複製書籤連結'),url);}
+}
+function restorePage(){const id=readPageURL();render();scrollToBookmark(id);}
 function render(){
+ const bookmark=window.location.hash.match(/\/place-([a-zA-Z0-9]+)$/)?.[1]||'';
+ savePageURL(false,bookmark);
+ $('page-bookmark').href=pageURL();
  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
  const book=selected===-1;
  renderDayOne();
@@ -149,12 +180,19 @@ function render(){
    const details=document.createElement('details'),summary=document.createElement('summary');summary.textContent='背景小知識';details.append(summary);const text=document.createElement('p');text.textContent=g[2];details.append(text);
    if(g[3]){const a=newLink();a.href=g[3];a.textContent='查閱來源 ↗';details.append(a);}const date=document.createElement('small');date.textContent='整理／查閱：2026/12/14。逛法為建議；當日開放與接待另確認。';details.append(date);box.append(details);card.append(box);
   }
+  const bookmarkActions=document.createElement('div');bookmarkActions.className='actions bookmark-actions';
+  const permalink=newLink();permalink.href=pageURL(id);permalink.textContent='景點書籤 ↗';bookmarkActions.append(permalink);
+  const copyLink=document.createElement('button');copyLink.type='button';copyLink.textContent='複製景點書籤';copyLink.onclick=()=>copyPageLink(id);bookmarkActions.append(copyLink);card.append(bookmarkActions);
   $('cards').append(card);
  }
  if(!book&&!query&&!(mealDays[selected]||[]).length){const note=document.createElement('p');note.className='meal-empty';note.textContent='這一天的順路餐廳尚待補齊，保留午餐與休息時間，不為用餐往返恩納或那霸。';$('cards').append(note);}
  if(!$('cards').children.length){const p=document.createElement('p');p.textContent='這一天沒有符合的景點，請換一天或清除搜尋。';$('cards').append(p);}
  updateLanguage();
 }
-days.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.textContent='Day '+(i+1);b.onclick=()=>{selected=i;render();};$('days').append(b);});
-$('notebook-mode').onclick=()=>{selected=-1;render();};
-$('search').oninput=render;$('version').onchange=render;setupLanguage();setupFurigana();initMap();render();
+days.forEach((d,i)=>{const b=document.createElement('button');b.type='button';b.textContent='Day '+(i+1);b.onclick=()=>selectDay(i);$('days').append(b);});
+$('notebook-mode').onclick=()=>selectDay(-1);
+$('copy-page-link').onclick=()=>copyPageLink();
+$('search').oninput=render;$('version').onchange=()=>{savePageURL(true);render();};setupLanguage();setupFurigana();
+const initialBookmark=readPageURL();initMap();render();scrollToBookmark(initialBookmark);
+window.addEventListener('popstate',restorePage);
+window.addEventListener('hashchange',restorePage);
