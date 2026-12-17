@@ -30,3 +30,7 @@
 Google Maps 已有 Bunagaya Farm 地點，地址為沖縄県名護市我部祖河，地點座標為 26.6260121, 127.9993158，Plus Code 為 JXGX+CP。網頁 Day 6 已補上此地點標記、Apple 地圖連結及 Google Maps 原地點連結。這是地點定位，不代表當日接待、停車與實際訪客入口已確認。
 
 [Google Maps 地點](https://www.google.com/maps/place/Bunagaya+Farm/data=!4m2!3m1!1s0x34e457001a0a1b1f:0xcad94bc86e7f0732)
+
+## リットホテル今帰仁 定位更正（2026/12/17）
+
+住宿現名為リットホテル今帰仁（Lit Hotel NAKIJIN），地址：〒905-0423 沖縄県国頭郡今帰仁村字平敷306。依[官方交通頁](https://lithotel-nakijin.com/access/)內嵌 Google 地圖採用地點識別碼 `0x34e4f8111f0aba8b:0xb6e66e30729ee53`，代表位置為 26.689004, 127.963975。Google 地圖連至該地點；Apple 地圖使用相同位置與現名標示，尚未核實 Apple 商家條目或車輛入口。小本本 Day 4～6 的住宿圖釘與連結共用此資料。
