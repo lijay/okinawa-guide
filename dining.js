@@ -59,4 +59,4 @@ const dining = {
     "extra": "https://www.okinawastory.jp/news/tourism/michinoeki_ogimi"
   }
 };
-const nearbyDining={village:['onnaMarket','steak88'],aquarium:['nakijinSoba','kishimoto'],bise:['nakijinSoba','kishimoto'],island:['oceanBlue'],school:['ogimiFood'],hedo:['ogimiFood'],rocks:['ogimiFood']};
+const nearbyDining={village:['onnaMarket'],aquarium:['nakijinSoba','kishimoto'],bise:['nakijinSoba','kishimoto'],island:['oceanBlue'],school:['ogimiFood'],hedo:['ogimiFood'],rocks:['ogimiFood']};
