@@ -7,8 +7,8 @@ const places = {
  cape:['萬座毛','万座毛 沖縄県恩納村','主要景點','換宿途中短程看海。停車至觀景點的動線與階梯待確認，不合適即跳過。'],
  aquarium:['美麗海水族館','沖縄美ら海水族館 沖縄県本部町','主要景點','分段看展、中途休息，午餐後返回住宿；不安排走完整個海洋博公園。'],
  bise:['備瀨福木林道','備瀬のフクギ並木 沖縄県本部町','短程選配','仍有體力才短走約 15～20 分鐘，累了折返。'],
- farm:['Bunagaya Farm 香蕉農園','Bunagaya Farm 沖縄県名護市我部祖河','主要景點','已有 Google Maps 地點標記（名護市我部祖河）。當日接待、停車與實際訪客入口仍待確認；未接待就改用古宇利島備案。'],
- island:['古宇利島','古宇利島 沖縄県今帰仁村','農園備案','農園未接待時替換，以看海與午餐為主，分段乘車並保留返程休息。'],
+ farm:['Bunagaya Farm 香蕉農園','Bunagaya Farm 沖縄県名護市我部祖河','主要景點','已有 Google Maps 地點標記（名護市我部祖河）。12/20接待、停車與實際訪客入口仍待確認；未接待則休息或改舊塩屋小學校，不重跑古宇利島。'],
+ island:['古宇利島','古宇利島 沖縄県今帰仁村','主要景點','12/19安排古宇利大橋與島上短停、午餐；不環島步行，午餐後回今歸仁休息。'],
  school:['舊塩屋小學校','大宜味ユーティリティーセンター 沖縄県大宜味村','替換選項','參觀範圍與接待待確認，不能擅入。以短程參觀為主，海邊階梯不列必走；拍攝地關係待確認。'],
  hedo:['邊戶岬','辺戸岬 沖縄県国頭村','北部遠行替換','只選一套北部方案。逐段車程、安全停靠與返程餘裕確認後再出發。'],
  rocks:['大石林山（現行名稱待確認）','大石林山 沖縄県国頭村','北部遠行替換','短程路線、坡度、階梯與退出條件待確認；不預設走完整圈，不與其他遠行點全部累加。'],
@@ -36,16 +36,16 @@ const mealNotes={
 const foodSources={steak88:'https://s88.co.jp/shop/steak88/onna/',jacks:'https://steak.co.jp/',taira:'https://tairaseimen.com/restaurant/',mikado:'https://www.okinawastory.jp/gourmet/600011715'};
 if(typeof dining!=='undefined'){
  for(const [id,d] of Object.entries(dining)){places[id]=[d.name,d.address,'用餐候選',d.reason];foodSources[id]=d.source;}
- for(const [day,ids] of Object.entries({1:['onnaMarket','kyodaFood'],2:['onnaMarket'],4:['nakijinSoba','kishimoto'],5:['oceanBlue','nakijinSoba','ogimiFood'],6:['kyodaFood']})){mealDays[day]=[...(mealDays[day]||[]),...ids];}
+ for(const [day,ids] of Object.entries({1:['onnaMarket','kyodaFood'],2:['onnaMarket'],3:['nakijinSoba','kishimoto'],4:['oceanBlue'],5:['ogimiFood'],6:['kyodaFood']})){mealDays[day]=[...(mealDays[day]||[]),...ids];}
 }
 const days = [
  ['抵達那霸','入住、附近用餐，保留休息，不安排長距離逛街。',['airport']],
  ['分段北上','取車後熟悉操作，途中午餐與安全停靠，入住後休息。',['shuri']],
  ['琉球村，慢慢逛','半日參觀，下午回房休息；需要時直接改為休息日。',['village']],
- ['萬座毛與換宿','短程看海、午餐後入住，不加水族館。',['cape']],
- ['美麗海慢遊','分段看展，午餐後回房；備瀨是有餘力才選的短程散步。',['aquarium','bise']],
- ['農園與北部備案','農園接待確認後安排。未接待就改古宇利島；其他北部選項擇一替換。',['farm','island','school']],
- ['分段南下','先入住卸行李、休息再還車。沿途觀光需保留還車緩衝。',['senaga']],
+ ['美麗海與今歸仁換宿','退房後分段前往美麗海；備瀨有餘力才短走，之後入住休息。',['aquarium','bise']],
+ ['古宇利島慢遊','今歸仁出發，古宇利大橋與島上短停、午餐後回房休息。',['island']],
+ ['農園與北部備案','保留農園接待待確認；未接待則休息或選舊塩屋小學校，不重跑古宇利島。',['farm','school']],
+ ['萬座毛與分段南下','西岸南下順路短停萬座毛；先到那霸卸行李、休息再還車。',['cape']],
  ['從容返程','附近用餐後前往機場，不再安排郊區景點。',['airport']]
 ];
 places.ys=['那霸小祿站前 Y’s 旅館','ワイズイン那覇小禄駅前 沖縄県那覇市金城5丁目9番1','住宿','12/15入住一晚，訂房受理16:00～24:00。抵達後先放行李、休息；地址導航與實際入口請核對。'];
@@ -53,7 +53,7 @@ days[0][2].push('ys');
 places.monterey=['沖繩蒙特利水療度假飯店','ホテルモントレ沖縄 スパ＆リゾート 〒904-0413 沖縄県恩納村冨着1550-1','住宿','12/16～12/18，2晚。15:00後入住、11:00前退房；停車與充電設備待確認。'];
 places.buena=['リットホテル今帰仁','〒905-0423 沖縄県国頭郡今帰仁村字平敷306','住宿','12/18～12/21，3晚。15:00後入住、11:00前退房；停車與充電設備待確認。'];
 for(let i=1;i<=5;i++)days[i][2].push(dailyStayIds[i]);
-const extra = {1:['gangala','sefa','chinen'],2:['lights'],5:['hedo','rocks'],6:['road']};
+const extra = {1:['gangala','sefa','chinen'],2:['lights'],5:['hedo','rocks'],6:['senaga','road']};
 // 概略方位用代表點，非已核實的車輛入口；查閱紀錄見 map-sources.md。
 const coordinates={buena:[26.689004,127.963975],farm:[26.6260121,127.9993158],airport:[26.2065,127.6522],shuri:[26.2170,127.7193],village:[26.4296,127.7746],cape:[26.5048,127.8501],aquarium:[26.6945,127.8781],bise:[26.704,127.881],island:[26.704,128.018],hedo:[26.872,128.264],rocks:[26.854,128.258],senaga:[26.176,127.643],road:[26.333,127.899],lights:[26.3757,127.8066],gangala:[26.1408,127.7467],sefa:[26.173,127.828],chinen:[26.168,127.83]};
 Object.assign(coordinates,{steak88:[26.448,127.805],jacks:[26.212,127.671],taira:[26.212,127.689],mikado:[26.218,127.679]});
