@@ -6,17 +6,18 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="description" content="沖繩景點口袋指南：每日景點、Apple 地圖導航與分享。">
 <title>沖繩・導遊小本本</title>
-<link rel="stylesheet" href="style.css?v=20261216bookmarks">
+<link rel="stylesheet" href="style.css?v=20261218directory">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="anonymous">
 <body>
 <header><span class="eyebrow">OKINAWA · POCKET GUIDE</span><h1>沖繩・導遊小本本</h1><p>到了現場，知道看什麼、玩什麼，也知道背後的故事。</p></header>
 <main>
 <div class="language-bar"><label id="furigana-control" hidden><input type="checkbox" id="furigana">ふりがな <small>（一般語は自動推定）</small></label><label>Language / 言語 <select id="language" aria-label="Language / 言語"><option value="zh-Hant">繁體中文</option><option value="ja">日本語</option></select></label></div>
 <section class="toolbar" aria-label="行程篩選"><label>行程版本<select id="version"><option value="slow">海景慢遊版</option><option value="full">完整路線與特色選項版</option></select></label><label>找個想去的地方<input id="search" type="search" placeholder="搜尋景點或日文地址"></label></section>
-<button type="button" id="notebook-mode" aria-pressed="false">翻開導遊本 · 全部景點與美食</button>
+<button type="button" id="notebook-mode" aria-pressed="false">翻開導遊本 · 景點目錄與美食</button>
 <nav id="days" aria-label="選擇天數"></nav>
 <div class="page-sharing"><a id="page-bookmark" target="_blank" rel="noopener noreferrer">本頁書籤 ↗</a><button id="copy-page-link" type="button">複製本頁連結</button><small>切換日期後可直接分享網址，或加入瀏覽器書籤。</small></div>
 <section class="intro"><span id="dayLabel" class="eyebrow"></span><h2 id="title"></h2><p id="summary"></p></section>
+<section id="attraction-directory" class="attraction-directory" aria-label="景點目錄總覽" hidden></section>
 <section id="day-plan" class="day-plan" aria-label="每日行動本"></section>
 <div id="cards"></div>
 <section class="map-section" aria-labelledby="map-title"><div class="map-heading"><h2 id="map-title">看看景點在哪裡</h2><button type="button" id="overview">看全島位置</button></div><p>綠色為當天景點，沙色為選配／替換，橘色為用餐候選；數字對應上方景點卡。圖釘是概略位置，不代表停車場或入口。</p><div id="map" aria-label="沖繩景點互動地圖"></div><p id="map-note" role="status"></p><div id="map-legend"></div></section>
@@ -26,10 +27,10 @@
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="anonymous"></script>
 <script src="guide.js?v=20261216bookmarks"></script>
 <script src="dining.js?v=20261218route"></script>
-<script src="i18n.js?v=20261218route"></script>
+<script src="i18n.js?v=20261218directory"></script>
 <script src="day-one.js?v=20261216bookmarks"></script>
 <script src="readings.js?v=20261216bookmarks"></script>
 <script src="furigana.js?v=20261216bookmarks"></script>
 <script src="daily-plans.js?v=20261218route"></script>
-<script src="app.js?v=20261218route"></script>
+<script src="app.js?v=20261218directory"></script>
 </body></html>

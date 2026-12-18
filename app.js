@@ -148,6 +148,35 @@ async function copyPageLink(placeId=''){
  catch{window.prompt(translate('請複製書籤連結'),url);}
 }
 function restorePage(){const id=readPageURL();render();scrollToBookmark(id);}
+// 目錄獨立標明主行程與選配，避免把卡片清單誤認為全部必去。
+const attractionDirectory = [
+ [[],[], '抵達、入住休息'],
+ [[],['shuri','gangala','sefa','chinen'], '取車與換宿；觀光擇一'],
+ [['village'],['lights'], '燈飾日期待確認；先回房休息'],
+ [['aquarium'],['bise'], '備瀨有餘力才短走15～20分鐘'],
+ [['island'],[], '古宇利大橋與島上短停，午餐後回房'],
+ [['farm'],['school','hedo','rocks'], '農園接待待確認；備案替換、不累加'],
+ [[],['cape','road','senaga'], '觀光最多選一套，保留休息與還車緩衝'],
+ [[],[], '退房、機場返程，不排郊區']
+];
+function renderAttractionDirectory(){
+ const root=$('attraction-directory');root.replaceChildren();root.hidden=selected!==-1;
+ if(root.hidden)return;
+ const h=document.createElement('h2');h.textContent='景點目錄總覽';root.append(h);
+ const p=document.createElement('p');p.textContent='共16組景點／區域：4組主行程（農園接待待確認）、12組選配或替換。兩版景點日期相同；以下為規劃，非到訪紀錄。點日期看當天安排，點景點看介紹。';root.append(p);
+ const wrap=document.createElement('div');wrap.className='directory-scroll';
+ const table=document.createElement('table'),head=document.createElement('thead'),tr=document.createElement('tr');
+ for(const label of ['日期','主行程景點','選配／替換','安排提醒']){const th=document.createElement('th');th.textContent=label;th.setAttribute('scope','col');tr.append(th);}head.append(tr);table.append(head);
+ const body=document.createElement('tbody');
+ attractionDirectory.forEach(([main,options,note],day)=>{
+  const row=document.createElement('tr'),date=document.createElement('th');date.setAttribute('scope','row');
+  const a=newLink(),url=new URL(pageURL());url.hash='day'+(day+1);a.href=url.href;a.textContent='Day '+(day+1)+' · 12/'+(15+day);date.append(a);row.append(date);
+  for(const ids of [main,options]){const td=document.createElement('td');if(!ids.length)td.textContent='未安排景點';
+   ids.forEach(id=>{const a=newLink();a.href=pageURL(id);a.textContent=id==='island'?'古宇利大橋、古宇利島':id==='road'?'海中道路、平安座島一帶':places[id][0];td.append(a);});row.append(td);}
+  const td=document.createElement('td');td.textContent=note;row.append(td);body.append(row);
+ });table.append(body);wrap.append(table);root.append(wrap);
+ const foot=document.createElement('p');foot.textContent='保留分段乘車、短程步行與回房休息。選配未去不補到隔天；營業、交通與接待沿用既有資料，出發前再確認。整理：2026/12/18。';root.append(foot);
+}
 function render(){
  const bookmark=window.location.hash.match(/\/place-([a-zA-Z0-9]+)$/)?.[1]||'';
  savePageURL(false,bookmark);
@@ -155,6 +184,7 @@ function render(){
  document.querySelectorAll('nav button').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===selected)));
  const book=selected===-1;
  renderDayOne();
+ renderAttractionDirectory();
  $('notebook-mode').setAttribute('aria-pressed',String(book));
  const [title,summary,ids]=book?['想去哪一站？先翻翻導遊本','一次查閱所有景點與美食。每站先看重點，再選適合自己的體驗；要看當天安排，點上方 Day 1～8。',[]]:days[selected];
  $('dayLabel').textContent=book?'POCKET NOTEBOOK':'DAY '+(selected+1);$('title').textContent=title;$('summary').textContent=summary;
