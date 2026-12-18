@@ -1,6 +1,18 @@
 'use strict';
 // 2026/12/14 查閱店家、官方觀光與道之驛資料；全部為用餐候選。
 const dining = {
+  "airando": {
+    "name": "Airando Fiji Restaurant & Cafe",
+    "address": "Airando Fiji Restaurant & Cafe 沖縄県国頭郡今帰仁村古宇利294-1",
+    "dish": "可詢問斐濟蝦咖哩、奶油燉菜或塔可；當日菜單與供應以店家為準。",
+    "reason": "12/18使用者指定接下來前往用餐，尚非已到訪紀錄；位於古宇利島。",
+    "route": "Day 4・12/18安排用餐，取代當天其他用餐候選；美麗海、備瀨與入住順序依實際時間調整，保留分段乘車與回房休息。",
+    "hours": "12/18查核：飯店官方旅遊介紹列有停車場；各平台營業時間有落差，店家官方社群未能核實，當日營業、最後點餐及停車入口待確認。",
+    "source": "https://www.oriental-hotels.com/experience/79/",
+    "extra": "https://www.instagram.com/airandocafe/",
+    "checked": "2026/12/18",
+    "status": "12/18用餐安排・營業待確認"
+},
   "onnaMarket": {
     "name": "恩納之驛・なかゆくい市場",
     "address": "おんなの駅 なかゆくい市場 沖縄県恩納村仲泊1656-9",
@@ -59,4 +71,4 @@ const dining = {
     "extra": "https://www.okinawastory.jp/news/tourism/michinoeki_ogimi"
   }
 };
-const nearbyDining={village:['onnaMarket'],aquarium:['nakijinSoba','kishimoto'],bise:['nakijinSoba','kishimoto'],island:['oceanBlue'],school:['ogimiFood'],hedo:['ogimiFood'],rocks:['ogimiFood']};
+const nearbyDining={village:['onnaMarket'],aquarium:['nakijinSoba','kishimoto'],bise:['nakijinSoba','kishimoto'],island:['airando','oceanBlue'],school:['ogimiFood'],hedo:['ogimiFood'],rocks:['ogimiFood']};

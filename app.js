@@ -35,8 +35,8 @@ const mealNotes={
 };
 const foodSources={steak88:'https://s88.co.jp/shop/steak88/onna/',jacks:'https://steak.co.jp/',taira:'https://tairaseimen.com/restaurant/',mikado:'https://www.okinawastory.jp/gourmet/600011715'};
 if(typeof dining!=='undefined'){
- for(const [id,d] of Object.entries(dining)){places[id]=[d.name,d.address,'用餐候選',d.reason];foodSources[id]=d.source;}
- for(const [day,ids] of Object.entries({1:['onnaMarket','kyodaFood'],2:['onnaMarket'],3:['nakijinSoba','kishimoto'],4:['oceanBlue'],5:['ogimiFood'],6:['kyodaFood']})){mealDays[day]=[...(mealDays[day]||[]),...ids];}
+ for(const [id,d] of Object.entries(dining)){places[id]=[d.name,d.address,d.status||'用餐候選',d.reason];foodSources[id]=d.source;}
+ for(const [day,ids] of Object.entries({1:['onnaMarket','kyodaFood'],2:['onnaMarket'],3:['airando'],4:['oceanBlue'],5:['ogimiFood'],6:['kyodaFood']})){mealDays[day]=[...(mealDays[day]||[]),...ids];}
 }
 const days = [
  ['抵達那霸','入住、附近用餐，保留休息，不安排長距離逛街。',['airport']],
@@ -200,7 +200,7 @@ function render(){
   if(p[1]){const actions=document.createElement('div');actions.className='actions';const link=newLink();link.href=mapURL(p);link.textContent='Apple 地圖';actions.append(link);appendGoogleMap(actions,p);
    for(const [label,fn] of [['分享地點',share],['複製地址／連結',copy]]){const b=document.createElement('button');b.type='button';b.textContent=label;b.onclick=()=>fn(p);actions.append(b);}card.append(actions);}
   if(foodSources[id]){const source=newLink();source.href=foodSources[id];source.textContent='店家／官方觀光資訊 ↗';source.className='food-source';card.classList.add('food-card');card.append(source);}
-  if(typeof dining!=='undefined'&&dining[id]){const d=dining[id],box=document.createElement('section');box.className='visit-guide';for(const [label,text] of [['推薦吃什麼',d.dish],['怎麼排才順路',d.route],['營業與停車',d.hours]]){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.textContent=text;box.append(h);box.append(p);}if(d.extra){const a=newLink();a.href=d.extra;a.textContent='補充官方資訊 ↗';box.append(a);}const stamp=document.createElement('small');stamp.textContent='查核：2026/12/14 · 候選，尚未訂位。';box.append(stamp);card.append(box);}
+  if(typeof dining!=='undefined'&&dining[id]){const d=dining[id],box=document.createElement('section');box.className='visit-guide';for(const [label,text] of [['推薦吃什麼',d.dish],['怎麼排才順路',d.route],['營業與停車',d.hours]]){const h=document.createElement('h4');h.textContent=label;const p=document.createElement('p');p.textContent=text;box.append(h);box.append(p);}if(d.extra){const a=newLink();a.href=d.extra;a.textContent='補充官方資訊 ↗';box.append(a);}const stamp=document.createElement('small');stamp.textContent=d.checked?'查核：'+d.checked+' · '+d.status:'查核：2026/12/14 · 候選，尚未訂位。';box.append(stamp);card.append(box);}
   if(typeof nearbyDining!=='undefined'&&nearbyDining[id]){const box=document.createElement('section');box.className='nearby-food';const h=document.createElement('h4');h.textContent='這一帶吃什麼';box.append(h);for(const foodId of nearbyDining[id]){const p=document.createElement('p'),a=newLink();a.href=mapURL(places[foodId]);a.textContent=places[foodId][0]+' ↗';p.append(a);const text=document.createElement('span');text.textContent=' — '+(typeof dining!=='undefined'&&dining[foodId]?dining[foodId].route:'原有牛排候選，依當日用餐安排擇一。');p.append(text);box.append(p);}card.append(box);}
   if(typeof guide!=='undefined'&&guide[id]){
    const g=guide[id],box=document.createElement('section');box.className='visit-guide';
