@@ -1,6 +1,17 @@
 'use strict';
 // 2026/12/14 查閱店家、官方觀光與道之驛資料；全部為用餐候選。
 const dining = {
+  "blueSealNago": {
+    "name": "Blue Seal 名護店",
+    "address": "ブルーシール 名護 沖縄県名護市東江5-22-20",
+    "dish": "冰淇淋口味依現場供應選擇。",
+    "reason": "12/21南下那霸途中安排吃冰短停，兩版皆適用。",
+    "route": "Day 7・12/21今歸仁退房後，順路到名護店吃冰，預留20～30分鐘，再繼續南下。保留分段乘車、回房休息與還車緩衝；不順路或時間不足就跳過。",
+    "hours": "2026/12/18查核官方：10:00～21:00，有停車場；臨時營業異動與停車入口出發前確認。",
+    "source": "https://map.blueseal.co.jp/shop-info/?id=nago",
+    "checked": "2026/12/18",
+    "status": "12/21吃冰短停"
+},
   "airando": {
     "name": "Airando Fiji Restaurant & Cafe",
     "address": "Airando Fiji Restaurant & Cafe 沖縄県国頭郡今帰仁村古宇利294-1",

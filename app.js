@@ -7,7 +7,9 @@ const places = {
  cape:['萬座毛','万座毛 沖縄県恩納村','主要景點','換宿途中短程看海。停車至觀景點的動線與階梯待確認，不合適即跳過。'],
  aquarium:['美麗海水族館','沖縄美ら海水族館 沖縄県本部町','主要景點','分段看展、中途休息，午餐後返回住宿；不安排走完整個海洋博公園。'],
  bise:['備瀨福木林道','備瀬のフクギ並木 沖縄県本部町','短程選配','仍有體力才短走約 15～20 分鐘，累了折返。'],
- farm:['Bunagaya Farm 香蕉農園','Bunagaya Farm 沖縄県名護市我部祖河','主要景點','已有 Google Maps 地點標記（名護市我部祖河）。12/20接待、停車與實際訪客入口仍待確認；未接待則休息或改舊塩屋小學校，不重跑古宇利島。'],
+ farm:['Bunagaya Farm 香蕉農園','Bunagaya Farm 沖縄県名護市我部祖河','已到訪・不再安排',"12/19已參訪，未遇到邊土名先生；後續不再安排或作為備案。"],
+ cave:["CAVE OKINAWA 鐘乳洞", "CAVE OKINAWA 沖縄県うるま市石川嘉手苅394", "主要景點", "12/20午餐後參觀；官方09:00～17:30，最終受理17:00，洞內約30分鐘／250公尺，有階梯，購票前評估。2026/12/19查核。"],
+ flipper:["潛水夫牛排 Restaurant Flipper", "Restaurant Flipper 沖縄県名護市宇茂佐162", "12/20午餐", "12/20午餐目標11:30，10:30抵達候位；營業、候位規則待確認，非訂位。"],
  island:['古宇利島','古宇利島 沖縄県今帰仁村','主要景點','12/19安排古宇利大橋與島上短停、午餐；不環島步行，午餐後回今歸仁休息。'],
  school:['舊塩屋小學校','大宜味ユーティリティーセンター 沖縄県大宜味村','替換選項','參觀範圍與接待待確認，不能擅入。以短程參觀為主，海邊階梯不列必走；拍攝地關係待確認。'],
  hedo:['邊戶岬','辺戸岬 沖縄県国頭村','北部遠行替換','只選一套北部方案。逐段車程、安全停靠與返程餘裕確認後再出發。'],
@@ -36,7 +38,7 @@ const mealNotes={
 const foodSources={steak88:'https://s88.co.jp/shop/steak88/onna/',jacks:'https://steak.co.jp/',taira:'https://tairaseimen.com/restaurant/',mikado:'https://www.okinawastory.jp/gourmet/600011715'};
 if(typeof dining!=='undefined'){
  for(const [id,d] of Object.entries(dining)){places[id]=[d.name,d.address,d.status||'用餐候選',d.reason];foodSources[id]=d.source;}
- for(const [day,ids] of Object.entries({1:['onnaMarket','kyodaFood'],2:['onnaMarket'],3:['airando'],4:['oceanBlue'],5:['ogimiFood'],6:['kyodaFood']})){mealDays[day]=[...(mealDays[day]||[]),...ids];}
+ for(const [day,ids] of Object.entries({1:['onnaMarket','kyodaFood'],2:['onnaMarket'],3:['airando'],4:['oceanBlue'],6:['blueSealNago','kyodaFood']})){mealDays[day]=[...(mealDays[day]||[]),...ids];}
 }
 const days = [
  ['抵達那霸','入住、附近用餐，保留休息，不安排長距離逛街。',['airport']],
@@ -44,7 +46,7 @@ const days = [
  ['琉球村，慢慢逛','半日參觀，下午回房休息；需要時直接改為休息日。',['village']],
  ['美麗海與今歸仁換宿','退房後分段前往美麗海；備瀨有餘力才短走，之後入住休息。',['aquarium','bise']],
  ['古宇利島慢遊','今歸仁出發，古宇利大橋與島上短停、午餐後回房休息。',['island']],
- ['農園與北部備案','保留農園接待待確認；未接待則休息或選舊塩屋小學校，不重跑古宇利島。',['farm','school']],
+ ["潛水夫牛排、鐘乳洞", "午餐後去CAVE OKINAWA，再自由活動、分段北上回今歸仁飯店；農園已去過，不再安排。", ["flipper", "cave"]],
  ['萬座毛與分段南下','西岸南下順路短停萬座毛；先到那霸卸行李、休息再還車。',['cape']],
  ['從容返程','附近用餐後前往機場，不再安排郊區景點。',['airport']]
 ];
@@ -53,7 +55,7 @@ days[0][2].push('ys');
 places.monterey=['沖繩蒙特利水療度假飯店','ホテルモントレ沖縄 スパ＆リゾート 〒904-0413 沖縄県恩納村冨着1550-1','住宿','12/16～12/18，2晚。15:00後入住、11:00前退房；停車與充電設備待確認。'];
 places.buena=['リットホテル今帰仁','〒905-0423 沖縄県国頭郡今帰仁村字平敷306','住宿','12/18～12/21，3晚。15:00後入住、11:00前退房；停車與充電設備待確認。'];
 for(let i=1;i<=5;i++)days[i][2].push(dailyStayIds[i]);
-const extra = {1:['gangala','sefa','chinen'],2:['lights'],5:['hedo','rocks'],6:['senaga','road']};
+const extra = {1:['gangala','sefa','chinen'],2:['lights'],6:['senaga','road']};
 // 概略方位用代表點，非已核實的車輛入口；查閱紀錄見 map-sources.md。
 const coordinates={buena:[26.689004,127.963975],farm:[26.6260121,127.9993158],airport:[26.2065,127.6522],shuri:[26.2170,127.7193],village:[26.4296,127.7746],cape:[26.5048,127.8501],aquarium:[26.6945,127.8781],bise:[26.704,127.881],island:[26.704,128.018],hedo:[26.872,128.264],rocks:[26.854,128.258],senaga:[26.176,127.643],road:[26.333,127.899],lights:[26.3757,127.8066],gangala:[26.1408,127.7467],sefa:[26.173,127.828],chinen:[26.168,127.83]};
 Object.assign(coordinates,{steak88:[26.448,127.805],jacks:[26.212,127.671],taira:[26.212,127.689],mikado:[26.218,127.679]});
@@ -155,7 +157,7 @@ const attractionDirectory = [
  [['village'],['lights'], '燈飾日期待確認；先回房休息'],
  [['aquarium'],['bise'], '備瀨有餘力才短走15～20分鐘'],
  [['island'],[], '古宇利大橋與島上短停，午餐後回房'],
- [['farm'],['school','hedo','rocks'], '農園接待待確認；備案替換、不累加'],
+ [['cave'],[], '午餐、鐘乳洞後自由活動；農園已到訪，不再安排'],
  [[],['cape','road','senaga'], '觀光最多選一套，保留休息與還車緩衝'],
  [[],[], '退房、機場返程，不排郊區']
 ];
@@ -163,7 +165,7 @@ function renderAttractionDirectory(){
  const root=$('attraction-directory');root.replaceChildren();root.hidden=selected!==-1;
  if(root.hidden)return;
  const h=document.createElement('h2');h.textContent='景點目錄總覽';root.append(h);
- const p=document.createElement('p');p.textContent='共16組景點／區域：4組主行程（農園接待待確認）、12組選配或替換。兩版景點日期相同；以下為規劃，非到訪紀錄。點日期看當天安排，點景點看介紹。';root.append(p);
+ const p=document.createElement('p');p.textContent='景點日期與候選如下；農園12/19已到訪，後續不再安排。點日期看當天安排，點景點看介紹。';root.append(p);
  const wrap=document.createElement('div');wrap.className='directory-scroll';
  const table=document.createElement('table'),head=document.createElement('thead'),tr=document.createElement('tr');
  for(const label of ['日期','主行程景點','選配／替換','安排提醒']){const th=document.createElement('th');th.textContent=label;th.setAttribute('scope','col');tr.append(th);}head.append(tr);table.append(head);

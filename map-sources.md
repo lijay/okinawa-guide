@@ -41,3 +41,15 @@ Google Maps 已有 Bunagaya Farm 地點，地址為沖縄県名護市我部祖�
 
 - [美麗海官方營業時間](https://churaumi.okinawa/guide/hour/)：8:30～18:30，最後入館17:30；截至2027/3/31無預定休館，臨休除外。
 - [美麗海官方交通停車](https://churaumi.okinawa/guide/access/)：依P7現場停車引導；不以景點代表座標作停車入口。
+
+## Airando Fiji Restaurant & Cafe（2026/12/18）
+
+使用者指定12/18接下來用餐；地址採飯店官方旅遊介紹的今歸仁村古宇利294-1。來源：https://www.oriental-hotels.com/experience/79/ 。店家官方社群 https://www.instagram.com/airandocafe/ 本次未能讀取，營業與最後點餐待確認，不採用互有落差的平台時間。提供名稱與地址搜尋導航，不新增推測座標；尚無餐廳獨立圖釘。
+
+## Blue Seal 名護店（2026/12/18）
+
+[官方店舖資訊](https://map.blueseal.co.jp/shop-info/?id=nago)：名護市東江5-22-20，10:00～21:00、有停車場。Day 7兩版共用吃冰短停；以名稱地址導航，未新增推測座標，停車入口與臨時異動出發前確認。
+
+## CAVE OKINAWA（2026/12/19）
+
+[官方使用資訊](https://www.cave.okinawa/fees/)：09:00～17:30，最終受理17:00，洞內約30分鐘、250公尺，有階梯。[官方地址](https://www.cave.okinawa/)：宇流麻市石川嘉手苅394。與Flipper皆提供名稱地址搜尋，不新增推測座標；Flipper營業與候位規則待確認。農園12/19已到訪，後續不再安排。
